@@ -100,6 +100,8 @@ async function loadFromSupabase() {
   } catch (e) {
     console.error('Erro ao carregar categorias/Pix do Supabase:', e);
   }
+  // "Pago" individual das contas lançadas por outras pessoas (tabela própria, aditiva)
+  if (typeof aplicarEstadoUsuario === 'function') await aplicarEstadoUsuario();
   if (typeof invalidateMonthTotalsCache === 'function') invalidateMonthTotalsCache();
   if (typeof carregarMeuGrupoCache === 'function') carregarMeuGrupoCache();
   pickSmartMonthOnLaunch();
