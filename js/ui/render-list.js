@@ -219,6 +219,8 @@ function renderItem(e) {
   const souDono = !e.user_id || e.user_id === currentUser?.id;
   const podeEditar = !e.soInfo && (souDono || (e.grupoId && window.meuGrupo?.id === e.grupoId && window.meuGrupo?.permite_membros_editar));
   const podeExcluir = souDono;
+  const podePagar = !e.soInfo;                                  // cada pessoa marca o SEU pago
+  const podeMenu  = podeEditar || (!souDono && !e.soInfo);
   const grupoTagHtml = e.grupoId ? `<span class="grupo-badge">GRUPO</span>` : '';
   const brandLogo  = getBrandLogoUrl(e.label);
   const iconInnerHtml = brandLogo
@@ -233,12 +235,12 @@ function renderItem(e) {
         <span class="swipe-bg-action pay"><svg class="icon icon-sm"><use href="#i-${e.paid ? 'undo' : 'check'}"></use></svg> ${e.paid ? 'Pendente' : 'Pagar'}</span>
         <span class="swipe-bg-action delete">Excluir <svg class="icon icon-sm"><use href="#i-trash"></use></svg></span>
       </div>
-      <div class="expense-item${paidClass}${!podeEditar ? ' readonly-grupo' : ''}"
-           onclick="${podeEditar ? `togglePay('${safeId}','${safeKey}')` : ''}"
+      <div class="expense-item${paidClass}${!podePagar ? ' readonly-grupo' : ''}"
+           onclick="${podePagar ? `togglePay('${safeId}','${safeKey}')` : ''}"
            oncontextmenu="${podeEditar ? `openInlineEdit(event,'${safeId}')` : 'event.preventDefault()'}"
            data-can-delete="${podeExcluir}"
            role="button" tabindex="0"
-           aria-label="${safeName} — ${safeAmount}${e.paid ? ' (pago)' : ' (pendente)'}${!podeEditar ? ' (despesa do grupo, somente leitura)' : ''}">
+           aria-label="${safeName} — ${safeAmount}${e.paid ? ' (pago)' : ' (pendente)'}${!podePagar ? ' (despesa do grupo, somente leitura)' : ''}">
         <div class="left">
           <div class="expense-icon" style="background:${color}15;color:${color}" aria-hidden="true">
             ${iconInnerHtml}
@@ -255,27 +257,33 @@ function renderItem(e) {
           ${e.soInfo ? '<div class="expense-amount-sub">informativo</div>' : (e.dividido ? '<div class="expense-amount-sub">sua parte</div>' : (e.parcela ? '<div class="expense-amount-sub">parcela</div>' : ''))}
           ${e.paid && !e.soInfo ? '<div class="paid-tag" aria-label="Pago"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"></use></svg> PAGO</div>' : ''}
         </div>
-        ${podeEditar ? `
+        ${podeMenu ? `
         <button class="item-menu-btn"
                 onclick="event.stopPropagation();toggleItemMenu(event,'${safeId}')"
                 aria-label="Mais ações para ${safeName}" aria-haspopup="true">
           <svg class="icon icon-sm"><use href="#i-more"></use></svg>
         </button>` : ''}
       </div>
-      ${podeEditar ? `
+      ${podeMenu ? `
       <div class="item-menu" id="menu-${safeId}" role="menu">
         <button class="item-menu-option" role="menuitem"
                 onclick="event.stopPropagation();closeItemMenus();togglePay('${safeId}','${safeKey}')">
           <svg class="icon icon-sm"><use href="#i-${e.paid ? 'undo' : 'check'}"></use></svg>${e.paid ? 'Marcar como pendente' : 'Marcar como pago'}
         </button>
+        ${podeEditar ? `
         <button class="item-menu-option" role="menuitem"
                 onclick="event.stopPropagation();closeItemMenus();editExpense('${safeId}')">
-          <svg class="icon icon-sm"><use href="#i-edit"></use></svg>Editar
+          <svg class="icon icon-sm"><use href="#i-edit"></use></svg>${souDono ? 'Editar' : 'Editar (só pra mim)'}
         </button>
         <button class="item-menu-option" role="menuitem"
                 onclick="event.stopPropagation();closeItemMenus();duplicateExpense('${safeId}')">
           <svg class="icon icon-sm"><use href="#i-copy"></use></svg>Duplicar
-        </button>
+        </button>` : ''}
+        ${!souDono ? `
+        <button class="item-menu-option" role="menuitem"
+                onclick="event.stopPropagation();closeItemMenus();tirarDoGrupoSoPraMim('${safeId}')">
+          <svg class="icon icon-sm"><use href="#i-edit"></use></svg>Tirar do grupo (só pra mim)
+        </button>` : ''}
         ${podeExcluir ? `
         <button class="item-menu-option danger" role="menuitem"
                 onclick="event.stopPropagation();closeItemMenus();deleteExpense('${safeId}')">
