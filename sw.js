@@ -1,5 +1,5 @@
 // 1. TODA VEZ que você mudar algo no HTML/CSS, mude essa versão (ex: v2, v3, v4...)
-const CACHE_NAME = 'controlador-despesas-v29';
+const CACHE_NAME = 'controlador-despesas-v30';
 
 const ASSETS = [
   './',
@@ -47,6 +47,7 @@ const ASSETS = [
   './js/features/budgets.js',
   './js/features/brand-icons.js',
   './js/features/grupo.js',
+  './js/features/estado-usuario.js',
   './js/features/categories.js',
   './js/features/darkmode.js',
   './js/features/data-cleanup.js',
