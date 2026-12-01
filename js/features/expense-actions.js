@@ -90,6 +90,12 @@ function openInlineEdit(event, id) {
   event.stopPropagation();
   const exp = expenses.find(e => e.id === id);
   if (!exp) return;
+  if (_ehDeOutro(exp)) {
+    tirarDoGrupoSoPraMim(id).then(nova => {
+      if (nova) openInlineEdit({ preventDefault() {}, stopPropagation() {} }, nova.id);
+    });
+    return;
+  }
   inlineEditId = id;
   const d = getDisplayExpense(exp, currentYear, currentMonth);
   const overlay = document.getElementById('inlineEditOverlay');
@@ -148,6 +154,7 @@ function togglePay(id, monthKey) {
   if (!exp) return;
   if (!exp.pagamentos) exp.pagamentos = {};
   exp.pagamentos[monthKey] = !exp.pagamentos[monthKey];
+  if (_ehDeOutro(exp)) agendarSalvarEstado(exp.id); // conta de outra pessoa: o "pago" é só meu
   save();
   renderAll();
   showToast(exp.pagamentos[monthKey] ? '✅ Marcado como pago!' : '↩ Marcado como pendente');
@@ -175,6 +182,7 @@ async function payAll() {
   pending.forEach(e => {
     if (!e.pagamentos) e.pagamentos = {};
     e.pagamentos[key] = true;
+    if (_ehDeOutro(e)) agendarSalvarEstado(e.id);
   });
   save();
   renderAll();
@@ -257,6 +265,12 @@ let _editSnapshot = null;
 function editExpense(id) {
   const exp = expenses.find(e => e.id === id);
   if (!exp) return;
+  // Conta lançada por outra pessoa: a edição não pode ir pra conta dela (nem seria salva).
+  // Oferece tirar do grupo (cópia só minha) e edita a cópia.
+  if (_ehDeOutro(exp)) {
+    tirarDoGrupoSoPraMim(id).then(nova => { if (nova) editExpense(nova.id); });
+    return;
+  }
   editingId = id;
   // O formulário abre com os valores do mês que está na tela (com exceções)
   const d = getDisplayExpense(exp, currentYear, currentMonth);
